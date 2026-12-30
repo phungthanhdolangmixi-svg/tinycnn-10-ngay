@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+
+# ModelSim / Questa / Icarus
+work/
+transcript
+modelsim.ini
+*.wlf
+*.vcd
+*.vvp
