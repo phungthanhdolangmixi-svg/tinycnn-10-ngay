@@ -1,15 +1,19 @@
-"""NGÀY 3 - LƯỢT XUÔI CỦA CNN: conv, ReLU, maxpool, GAP, FC."""
+"""NGÀY 3 - LƯỢT XUÔI CỦA CNN: conv nhiều kênh, ReLU, maxpool, GAP, FC."""
 import numpy as np
-from ngay01_du_lieu import LOP, nap
+from ngay01_du_lieu import L, LOP, nap
 from ngay02_hoc import fc_xuoi
+
+C0 = 2                                                 # 2 kênh vào: nhịp, và nhịp trừ nhịp nền
+C1, K1 = 4, 5                                          # Conv1: 4 kênh ra, kernel dài 5
+C2, K2 = 8, 5                                          # Conv2: 8 kênh ra, kernel dài 5
 
 
 def conv_lap(X, W, b):
     """Conv1D viết bằng vòng lặp, giống hệt cách phần cứng sẽ làm.
     X (N, Cin, L), W (Cout, Cin, K), b (Cout,)  ->  O (N, Cout, L-K+1)"""
-    N, Cin, L = X.shape
+    N, Cin, Lv = X.shape
     Cout, _, K = W.shape
-    Lout = L - K + 1
+    Lout = Lv - K + 1
     O = np.zeros((N, Cout, Lout))
     for n in range(N):
         for o in range(Cout):
@@ -31,18 +35,19 @@ def cua_so(X, K):
 
 def conv(X, W, b):
     """Conv1D nhanh: cùng kết quả với conv_lap, không vòng lặp Python."""
-    S = cua_so(X, W.shape[2])
-    return np.einsum("ncik,ock->noi", S, W) + b[None, :, None]
+    S = cua_so(X, W.shape[2])                          # (N, Cin, Lout, K)
+    O = np.tensordot(S, W, axes=([1, 3], [1, 2]))      # cộng dồn theo c và k -> (N, Lout, Cout)
+    return O.transpose(0, 2, 1) + b[None, :, None]
 
 
 def relu(X):
-    return np.maximum(0.0, X)
+    return np.maximum(0, X)
 
 
 def maxpool(X):
     """MaxPool cửa sổ 2, bước 2: (N, C, L) -> (N, C, L/2)."""
-    N, C, L = X.shape
-    return X.reshape(N, C, L // 2, 2).max(axis=3)
+    N, C, Lv = X.shape
+    return X.reshape(N, C, Lv // 2, 2).max(axis=3)
 
 
 def gap(X):
@@ -51,56 +56,57 @@ def gap(X):
 
 
 def khoi_tao(seed):
-    """29 tham số ban đầu: W ngẫu nhiên N(0, 2/fan_in), bias bằng 0."""
+    """234 tham số ban đầu: W ngẫu nhiên N(0, 2/fan_in), bias bằng 0."""
     rng = np.random.default_rng(seed)
     P = {}
-    P["W1"] = rng.normal(0, np.sqrt(2 / 3), size=(1, 1, 3))     # Conv1: 1 kênh ra, 1 kênh vào, K=3
-    P["b1"] = np.zeros(1)
-    P["W2"] = rng.normal(0, np.sqrt(2 / 2), size=(3, 1, 2))     # Conv2: 3 kênh ra, 1 kênh vào, K=2
-    P["b2"] = np.zeros(3)
-    P["W3"] = rng.normal(0, np.sqrt(2 / 3), size=(4, 3))        # FC: 4 lớp, 3 đặc trưng
-    P["b3"] = np.zeros(4)
-    return P
+    P["W1"] = rng.normal(0, np.sqrt(2 / (C0 * K1)), size=(C1, C0, K1))
+    P["b1"] = np.zeros(C1)
+    P["W2"] = rng.normal(0, np.sqrt(2 / (C1 * K2)), size=(C2, C1, K2))
+    P["b2"] = np.zeros(C2)
+    P["W3"] = rng.normal(0, np.sqrt(2 / (C2 + 2)), size=(2, C2 + 2))    # 8 đặc trưng GAP + 2 đặc trưng RR
+    P["b3"] = np.zeros(2)
+    return {k: v.astype(np.float32) for k, v in P.items()}
 
 
 def xuoi(P, X):
-    """Lượt xuôi cả mạng. X (N, 8) -> điểm Z (N, 4) và mọi giá trị trung gian M."""
+    """Lượt xuôi cả mạng. X (N, 66) -> điểm Z (N, 2) và mọi giá trị trung gian M."""
     M = {}
-    M["x"] = X[:, None, :]
-    M["p1"] = conv(M["x"], P["W1"], P["b1"])
+    M["x"] = X[:, :C0 * L].reshape(len(X), C0, L)      # (N, 2, 32)
+    M["p1"] = conv(M["x"], P["W1"], P["b1"])           # (N, 4, 28)
     M["r1"] = relu(M["p1"])
-    M["a1"] = maxpool(M["r1"])
-    M["p2"] = conv(M["a1"], P["W2"], P["b2"])
+    M["a1"] = maxpool(M["r1"])                         # (N, 4, 14)
+    M["p2"] = conv(M["a1"], P["W2"], P["b2"])          # (N, 8, 10)
     M["a2"] = relu(M["p2"])
-    M["g"] = gap(M["a2"])
-    Z = fc_xuoi(M["g"], P["W3"], P["b3"])
+    M["g"] = np.concatenate([gap(M["a2"]), X[:, C0 * L:]], axis=1)    # (N, 8 + 2)
+    Z = fc_xuoi(M["g"], P["W3"], P["b3"])              # (N, 2)
     return Z, M
 
 
 if __name__ == "__main__":
-    np.set_printoptions(precision=3, suppress=True, floatmode="fixed", sign="+")
+    np.set_printoptions(precision=2, suppress=True, floatmode="fixed", sign="+", linewidth=120)
     D = nap()
-    Xtr, ytr = D["train"]
-    print("--- 1. Kernel [-1, 0, +1] đo độ dốc tại từng vị trí")
-    W, b = np.array([[[-1.0, 0.0, 1.0]]]), np.zeros(1)
-    for k in range(4):
-        x = Xtr[ytr == k][0]
-        print(f"{LOP[k]:<11} {conv_lap(x[None, None], W, b)[0, 0]}")
+    X, y, bn = D["train"]
+    print("--- 1. Kernel [-1, -1, 0, +1, +1] đo độ dốc, trên một nhịp thường và một nhịp V của bản ghi 208")
+    W, b = np.array([[[-1.0, -1.0, 0.0, 1.0, 1.0]]]), np.zeros(1)
+    for k in (0, 1):
+        x = X[(bn == 208) & (y == k)][2][:L]
+        print(f"{LOP[k]:<8} dốc tại điểm 6..17: {conv_lap(x[None, None], W, b)[0, 0, 6:18]}")
     print("--- 2. conv_lap và conv cho cùng kết quả?")
     rng = np.random.default_rng(0)
-    A, WA, bA = rng.normal(size=(5, 2, 9)), rng.normal(size=(3, 2, 4)), rng.normal(size=3)
-    print(f"lệch lớn nhất: {np.abs(conv_lap(A, WA, bA) - conv(A, WA, bA)).max():.1e}  (chỉ là sai số làm tròn của float64)")
-    print("--- 3. Dịch đầu vào thì sao?  (đỉnh ở vị trí 2, 3, 4)")
-    for p in (2, 3, 4):
-        x = np.maximum(0, 1 - np.abs(np.arange(8) - p) / 2)[None, None]
-        r = relu(conv(x, np.array([[[-1.0, 2.0, -1.0]]]), b))
-        print(f"đỉnh {p}: sau conv+ReLU {r[0, 0]}   maxpool {maxpool(r)[0, 0]}   GAP {gap(r)[0, 0]:.3f}")
-    print("--- 4. Lượt xuôi một mẫu qua cả mạng (trọng số ngẫu nhiên, seed 6)")
-    P = khoi_tao(6)
-    Z, M = xuoi(P, Xtr[:1])
-    for ten in ("x", "p1", "r1", "a1", "p2", "a2", "g"):
-        print(f"{ten:<3}{str(M[ten].shape):<11}", " | ".join(str(h) for h in M[ten][0].reshape(-1, M[ten].shape[-1])))
-    print(f"{'Z':<3}{str(Z.shape):<11}", Z[0], " nhãn thật", ytr[0])
+    A, WA, bA = rng.normal(size=(5, 4, 14)), rng.normal(size=(8, 4, 5)), rng.normal(size=8)
+    print(f"lệch lớn nhất: {np.abs(conv_lap(A, WA, bA) - conv(A, WA, bA)).max():.1e}  (chỉ là sai số làm tròn)")
+    print("--- 3. Dịch đầu vào thì sao?  (xung ở vị trí 10, 12, 14)")
+    for p in (10, 12, 14):
+        x = np.maximum(0, 1 - np.abs(np.arange(L) - p) / 2)[None, None]
+        r = relu(conv(x, np.array([[[-1.0, 0.0, 2.0, 0.0, -1.0]]]), b))
+        print(f"xung {p}: ô lớn nhất sau maxpool ở vị trí {maxpool(r)[0, 0].argmax():>2},  GAP {gap(r)[0, 0]:.4f}")
+    print("--- 4. Kích thước từng tầng")
+    P = khoi_tao(0)
+    Z, M = xuoi(P, X[:1])
+    for ten in ("x", "p1", "a1", "p2", "a2", "g"):
+        print(f"{ten:<3}{M[ten].shape}")
+    print("Z ", Z.shape, Z[0])
     print("--- 5. Số tham số và số phép nhân-cộng (MAC)")
     print("tham số:", {k: v.size for k, v in P.items()}, " tổng", sum(v.size for v in P.values()))
-    print("MAC: Conv1 1*6*1*3 =", 18, "  Conv2 3*2*1*2 =", 12, "  FC 4*3 =", 12, "  tổng", 18 + 12 + 12)
+    mac = [C1 * 28 * C0 * K1, C2 * 10 * C1 * K2, 2 * (C2 + 2)]
+    print(f"MAC: Conv1 4*28*2*5 = {mac[0]}   Conv2 8*10*4*5 = {mac[1]}   FC 2*10 = {mac[2]}   tổng {sum(mac)}")

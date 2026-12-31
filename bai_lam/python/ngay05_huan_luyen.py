@@ -1,79 +1,81 @@
-"""NGÀY 5 - HUẤN LUYỆN CẢ MẠNG: Adam, thử 20 seed, chọn theo val, đo test một lần.
+"""NGÀY 5 - HUẤN LUYỆN CẢ MẠNG: Adam, thử 20 seed, chọn theo val, rồi mới đo test.
 Ghi ra: data/mo_hinh.npz"""
 import os
 import numpy as np
-from ngay01_du_lieu import LOP, DATA, nap
-from ngay02_hoc import mat_mat, do_dung, hoc_tuyen_tinh, fc_xuoi
+from ngay01_du_lieu import LOP, DATA, nap, bang_diem
+from ngay02_hoc import mat_mat, lay_lo, hoc_tuyen_tinh, fc_xuoi
 from ngay03_xuoi import khoi_tao, xuoi
 from ngay04_nguoc import nguoc
 
 
-def adam_buoc(P, G, m, v, t, eta):
-    """Một bước Adam: sửa P tại chỗ. m, v là trung bình trượt của g và g bình phương."""
-    # TODO: m = .9m + .1g;  v = .999v + .001g^2;  hiệu chỉnh chia (1 - .9^t), (1 - .999^t);  P -= eta*m/(căn v + 1e-8)
+def adam_buoc(P, G, m, v, t, eta, co=0.1):
+    """Một bước Adam: sửa P tại chỗ. m, v là trung bình trượt của g và g bình phương.
+    co: suy giảm trọng số, mỗi bước kéo W (không kéo bias) về 0 thêm một tỉ lệ eta * co."""
+    # TODO: cập nhật m, v; chia (1 - 0.9^t), (1 - 0.999^t); trừ P; riêng khóa bắt đầu bằng "W" thì nhân thêm (1 - eta*co)
     raise NotImplementedError
 
 
-def huan_luyen(D, seed, eta=0.03, batch=64, epochs=40, bo_bias=False, nhat_ky=None):
-    """Huấn luyện 29 tham số từ một seed. Trả về bộ tham số cuối cùng."""
-    # TODO: khởi tạo P, m, v; mỗi epoch xáo trộn; mỗi batch: xuôi -> loss -> ngược -> adam
+def toc_do(t, buoc, eta0=0.01):
+    """Tốc độ học giảm dần theo nửa chu kỳ cos, từ eta0 xuống eta0/20."""
+    return eta0 * (0.525 + 0.475 * np.cos(np.pi * t / buoc))
+
+
+def huan_luyen(D, seed, buoc=2500, nhat_ky=None):
+    """Huấn luyện 234 tham số từ một seed, mỗi bước một lô 116 nhịp không V + 12 nhịp V."""
+    # TODO: khởi tạo P, m, v; rng = default_rng(1000 + seed); mỗi bước: lay_lo -> xuoi -> mat_mat -> nguoc -> adam_buoc với toc_do(t, buoc)
     raise NotImplementedError
+
+
+def du_doan(P, X):
+    """Lớp dự đoán của mọi nhịp, tính theo khối 4096 nhịp cho đỡ tốn RAM."""
+    return np.concatenate([xuoi(P, X[i:i + 4096])[0].argmax(axis=1) for i in range(0, len(X), 4096)])
 
 
 def danh_gia(P, tap):
-    """Accuracy (%) của mạng trên một tập (X, y)."""
-    return do_dung(xuoi(P, tap[0])[0], tap[1])
+    """(ma trận nhầm lẫn, Se, +P, F1) của mạng trên một tập."""
+    return bang_diem(tap[1], du_doan(P, tap[0]))
 
 
-def khoang_tin_cay(p, n):
-    """Khoảng tin cậy 95% (xấp xỉ chuẩn) của accuracy p% đo trên n mẫu."""
-    # TODO: sai số chuẩn = căn(p(1-p)/n) với p dạng tỉ lệ; khoảng = p ± 1.96 * sai số chuẩn
+def khoang_tin_cay(y, du, bn, lan=1000):
+    """Khoảng 95% của (Se, +P, F1) bằng bootstrap theo BỆNH NHÂN: bốc lại cả người, không bốc lại từng nhịp."""
+    # TODO: lập bảng 2x2 cho từng bệnh nhân; mỗi lần bốc lại len(ds) người bằng rng.integers, cộng bảng, tính Se, +P, F1; lấy phân vị 2.5 và 97.5
     raise NotImplementedError
 
 
 if __name__ == "__main__":
-    np.set_printoptions(precision=3, suppress=True, floatmode="fixed", sign="+")
+    np.set_printoptions(precision=3, suppress=True, floatmode="fixed", sign="+", linewidth=110)
     D = nap()
-    print("--- 1. Hai mươi seed, chọn theo val")
+    print("--- 1. Hai mươi seed, chọn theo F1 trên val")
     ket_qua = []
     for seed in range(20):
         P = huan_luyen(D, seed)
-        ket_qua.append((danh_gia(P, D["val"]), seed, P))
+        ket_qua.append((danh_gia(P, D["val"])[3], seed, P))
     print(" ".join(f"{s}:{a:.1f}" for a, s, _ in ket_qua))
-    acc = np.array([a for a, _, _ in ket_qua])
-    print(f"trung vị {np.median(acc):.2f}%   thấp nhất {acc.min():.2f}%   cao nhất {acc.max():.2f}%")
+    f1 = np.array([a for a, _, _ in ket_qua])
+    print(f"trung vị {np.median(f1):.2f}%   thấp nhất {f1.min():.2f}%   cao nhất {f1.max():.2f}%")
     tot, seed, P = max(ket_qua, key=lambda r: r[0])
-    print(f"chọn seed {seed}: val {tot:.2f}%")
+    print(f"chọn seed {seed}: F1 val {tot:.2f}%")
     print("--- 2. Đường học của seed đã chọn")
     nk = []
     huan_luyen(D, seed, nhat_ky=nk)
-    for ep, tr, va in nk:
-        if ep in (1, 2, 5, 10, 20, 40):
-            print(f"epoch {ep:>2}: train {tr:.2f}%  val {va:.2f}%")
-    print("--- 3. Đo test MỘT lần")
-    a = danh_gia(P, D["test"])
-    lo, hi = khoang_tin_cay(a, 2000)
-    print(f"CNN 29 tham số : test {a:.2f}%   khoảng tin cậy 95%: {lo:.1f} - {hi:.1f}%")
+    for t, loss, tr, va in nk:
+        print(f"bước {t:>4}: loss của lô {loss:.4f}   F1 train {tr:.2f}%   F1 val {va:.2f}%")
+    print("--- 3. Đo trên test: 22 bệnh nhân chưa từng gặp")
+    Xte, yte, bte = D["test"]
     W, b = hoc_tuyen_tinh(D, in_ra=False)
-    a2 = do_dung(fc_xuoi(D["test"][0], W, b), D["test"][1])
-    lo, hi = khoang_tin_cay(a2, 2000)
-    print(f"FC 36 tham số  : test {a2:.2f}%   khoảng tin cậy 95%: {lo:.1f} - {hi:.1f}%")
-    du = xuoi(P, D["test"][0])[0].argmax(1)
-    cm = np.zeros((4, 4), int)
-    np.add.at(cm, (D["test"][1], du), 1)
+    for ten, du in (("đoán toàn 'không V'", np.zeros_like(yte)), ("FC 134 tham số", fc_xuoi(Xte, W, b).argmax(axis=1)),
+                    ("CNN 234 tham số", du_doan(P, Xte))):
+        cm, se, pp, f = bang_diem(yte, du)
+        print(f"{ten:<20} đúng {100 * np.trace(cm) / cm.sum():.2f}%   Se {se:.2f}%   +P {pp:.2f}%   F1 {f:.2f}%")
+    lo, hi = khoang_tin_cay(yte, du, bte)
+    print(f"khoảng 95% của CNN   Se {lo[0]:.1f}-{hi[0]:.1f}%   +P {lo[1]:.1f}-{hi[1]:.1f}%   F1 {lo[2]:.1f}-{hi[2]:.1f}%")
     print("ma trận nhầm lẫn của CNN (hàng = thật, cột = đoán):")
-    for k in range(4):
-        print(f"  {LOP[k]:<11}", " ".join(f"{c:4d}" for c in cm[k]))
-    print("--- 4. Bỏ bias của hai tầng conv (10 seed)")
-    co = [r[0] for r in ket_qua[:10]]
-    khong = [danh_gia(huan_luyen(D, s, bo_bias=True), D["val"]) for s in range(10)]
-    print(f"có bias   : trung vị {np.median(co):.2f}%  cao nhất {max(co):.2f}%")
-    print(f"không bias: trung vị {np.median(khong):.2f}%  cao nhất {max(khong):.2f}%")
-    print("--- 5. Trọng số cuối cùng, và mỗi kênh Conv2 'bật' ở lớp nào")
-    for k in P:
-        print(k, "=", " | ".join(str(h) for h in P[k].reshape(-1, P[k].shape[-1])))
-    g = xuoi(P, D["train"][0])[1]["g"]
-    for k in range(4):
-        print(f"đặc trưng g trung bình của lớp {LOP[k]:<11}", g[D["train"][1] == k].mean(axis=0))
+    for k in range(2):
+        print(f"  {LOP[k]:<8}", " ".join(f"{c:6d}" for c in cm[k]))
+    print("--- 4. Lỗi nằm ở bệnh nhân nào (6 người nhiều lỗi nhất)")
+    bang = [(int(((du != yte) & (bte == r)).sum()), int(r)) for r in np.unique(bte)]
+    for loi, r in sorted(bang, reverse=True)[:6]:
+        c = bang_diem(yte[bte == r], du[bte == r])[0]
+        print(f"  bản ghi {r}: báo V nhầm {c[0, 1]:>4} / {c[0].sum():>4} nhịp không V   bỏ sót {c[1, 0]:>3} / {c[1].sum():>3} nhịp V")
     np.savez(os.path.join(DATA, "mo_hinh.npz"), **P)
     print("đã lưu data/mo_hinh.npz")

@@ -1,5 +1,7 @@
-// NGAY 9 - Argmax: nhan 4 diem lien tiep, giu lai diem lon nhat va so thu tu cua no
-module argmax (
+// NGAY 9 - Argmax: nhan C diem lien tiep, giu lai so thu tu cua diem lon nhat
+module argmax #(
+  parameter C = 2
+)(
   input  wire               clk,
   input  wire               rst,
   input  wire               in_valid,
@@ -7,7 +9,5 @@ module argmax (
   output reg                done,
   output reg  [1:0]         lop
 );
-  reg [1:0]         dem;
-  reg signed [31:0] lon_nhat;
-  // TODO: so dau tien (dem==0) luon duoc nhan; cac so sau chi nhan khi LON HON HAN; sau so thu 4 thi done
+  // TODO: so dau tien luon duoc nhan; sau do chi doi khi in_data > lon_nhat (dau >, khong phai >=); so thu C thi bat done
 endmodule

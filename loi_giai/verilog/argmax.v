@@ -1,5 +1,7 @@
-// NGAY 9 - Argmax: nhan 4 diem lien tiep, giu lai diem lon nhat va so thu tu cua no
-module argmax (
+// NGAY 9 - Argmax: nhan C diem lien tiep, giu lai so thu tu cua diem lon nhat
+module argmax #(
+  parameter C = 2
+)(
   input  wire               clk,
   input  wire               rst,
   input  wire               in_valid,
@@ -18,8 +20,8 @@ module argmax (
         lon_nhat <= in_data;
         lop      <= dem;
       end
-      dem  <= dem + 1;                 // 2 bit: 3 + 1 tu quay ve 0
-      done <= (dem == 3);
+      dem  <= (dem == C - 1) ? 2'd0 : dem + 2'd1;
+      done <= (dem == C - 1);
     end
   end
 endmodule

@@ -8,5 +8,5 @@ module mac (
   input  wire signed [31:0] bias,
   output reg  signed [31:0] acc
 );
-  // TODO: tich 16 bit co dau; neu xoa thi acc <= bias, neu cho thi acc <= acc + tich
+  // TODO: tich co dau 16 bit; moi canh clock: xoa -> nap bias, cho -> cong tich
 endmodule

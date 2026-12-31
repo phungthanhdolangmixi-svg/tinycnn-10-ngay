@@ -29,56 +29,70 @@ def nap_cay(cay, ngay):
 
 
 def de_bai(ngay, lg):
-    """Danh sách (tên hàm, hàm tạo đầu vào). Đầu vào ngẫu nhiên nhưng cố định theo seed."""
+    """Danh sách (nhãn, tên hàm, hàm tạo đầu vào). Đầu vào ngẫu nhiên nhưng cố định theo seed."""
     r = np.random.default_rng(99)
     g = lambda *s: r.normal(size=s)
     rng = lambda: np.random.default_rng(7)
     if ngay == 1:
-        X, y = lg.tao_tap(200, rng())
-        return [(f"hinh_goc lớp {k}", "hinh_goc", lambda k=k: (k, rng(), 6)) for k in range(4)] + [
-            ("tao_tap", "tao_tap", lambda: (40, rng())), ("chuan_hoa", "chuan_hoa", lambda: (X,)),
-            ("tam_lop", "tam_lop", lambda: (X, y, X[:50]))]
+        X, y = g(200, 32), r.integers(0, 2, 200)
+        du = r.integers(0, 2, 200)
+        R = np.cumsum(r.integers(150, 400, 30))
+        kh = r.choice(list("NNNNLRAVFQ"), 30)
+        th = r.integers(-900, 900, int(R[-1]) + 100)
+        tep = os.path.join(tempfile.gettempdir(), "kiem_tra_212.dat")
+        r.integers(0, 256, 300).astype(np.uint8).tofile(tep)
+        return [("doc_dat", "doc_dat", lambda: (tep,)), ("dac_trung_rr", "dac_trung_rr", lambda: (R,)),
+                ("cat_nhip", "cat_nhip", lambda: (th, R, kh)), ("chuan_hoa", "chuan_hoa", lambda: (X * 3 + 5,)),
+                ("nhip_nen", "nhip_nen", lambda: (X,)), ("bang_diem", "bang_diem", lambda: (y, du)),
+                ("tam_lop", "tam_lop", lambda: (X, y, X[:50]))]
     if ngay == 2:
-        X, W, b, Z, y = g(5, 8), g(4, 8), g(4), g(5, 4), np.array([0, 3, 1, 2, 2])
-        he = g(4, 3)
-        A = g(4, 3)
+        X, W, b, Z, y = g(5, 66), g(2, 66), g(2), g(5, 2), np.array([0, 1, 1, 0, 1])
+        he, A = g(4, 3), g(4, 3)
+        nh = (r.random(300) < 0.2).astype(int)
         return [("fc_xuoi", "fc_xuoi", lambda: (X, W, b)), ("softmax", "softmax", lambda: (Z,)),
                 ("softmax với số lớn", "softmax", lambda: (Z * 1000,)), ("mat_mat", "mat_mat", lambda: (Z, y)),
                 ("fc_nguoc", "fc_nguoc", lambda: (Z, X, W)),
-                ("dao_ham_so", "dao_ham_so", lambda: (lambda: float((he * A ** 2).sum()), A))]
+                ("dao_ham_so", "dao_ham_so", lambda: (lambda: float((he * A ** 2).sum()), A)),
+                ("lay_lo", "lay_lo", lambda: (nh, rng()))]
     if ngay == 3:
         X, W, b, P = g(3, 2, 8), g(3, 2, 3), g(3), lg.khoi_tao(6)
         return [("conv_lap", "conv_lap", lambda: (X, W, b)), ("cua_so", "cua_so", lambda: (X, 3)),
                 ("conv", "conv", lambda: (X, W, b)), ("relu", "relu", lambda: (X,)),
                 ("maxpool", "maxpool", lambda: (X,)), ("gap", "gap", lambda: (X,)),
-                ("xuoi", "xuoi", lambda: (P, X[:, 0]))]
+                ("xuoi", "xuoi", lambda: (P, g(4, 66)))]
     if ngay == 4:
         X, W, dO, P = g(3, 2, 8), g(3, 2, 3), g(3, 3, 6), lg.khoi_tao(6)
-        _, M = lg.xuoi(P, X[:, 0])
-        return [("relu_nguoc", "relu_nguoc", lambda: (g(3, 2, 8) * 0 + 1.5, X)),
+        _, M = lg.xuoi(P, g(4, 66))
+        dZ = g(4, 2)
+        return [("relu_nguoc", "relu_nguoc", lambda: (X * 0 + 1.5, X)),
                 ("maxpool_nguoc", "maxpool_nguoc", lambda: (dO[:, :2, :4], X)),
                 ("gap_nguoc", "gap_nguoc", lambda: (dO[:, :2, 0], X)),
-                ("conv_nguoc", "conv_nguoc", lambda: (dO, X, W)),
-                ("nguoc", "nguoc", lambda: (P, M, dO[:, 0, :4]))]
+                ("conv_nguoc", "conv_nguoc", lambda: (dO, X, W)), ("nguoc", "nguoc", lambda: (P, M, dZ))]
     if ngay == 5:
         P = lg.khoi_tao(6)
         G = {k: g(*v.shape) for k, v in P.items()}
         m, v = ({k: np.abs(g(*a.shape)) for k, a in P.items()} for _ in range(2))
-        X, y = g(200, 8), r.integers(0, 4, 200)
-        D = {"train": (X, y), "val": (X, y)}
+        X, y = g(300, 66).astype(np.float32), (r.random(300) < 0.3).astype(int)
+        bn, du = np.repeat(np.arange(10), 30), r.integers(0, 2, 300)
+        D = {"train": (X, y, bn), "val": (X, y, bn)}
         return [("adam_buoc", "adam_buoc", lambda: (P, G, m, v, 3, 0.03)),
-                ("huan_luyen (2 epoch)", "huan_luyen", lambda: (D, 6, 0.03, 64, 2)),
-                ("khoang_tin_cay", "khoang_tin_cay", lambda: (95.8, 2000))]
-    P = {"W1": g(1, 1, 3), "b1": np.array([0.3]), "W2": np.abs(g(3, 1, 2)), "b2": g(3), "W3": g(4, 3), "b3": g(4)}
-    X = np.clip(g(300, 8), -2.6, 2.6)
+                ("huan_luyen (20 bước)", "huan_luyen", lambda: (D, 6, 20)),
+                ("khoang_tin_cay", "khoang_tin_cay", lambda: (y, du, bn, 200))]
+    P = {"W1": g(4, 2, 5) * 0.4, "b1": g(4) * 0.2, "W2": g(8, 4, 5) * 0.3, "b2": g(8) * 0.2,
+         "W3": g(2, 10) * 0.4, "b3": g(2) * 0.2}
+    X = np.clip(g(300, 66), -5.5, 5.5)
+    X[:, 64:] = np.clip(X[:, 64:], -1, 1)
     Q = lg.chuyen_nguyen(P, X)
-    qx = r.integers(-127, 128, size=(50, 8))
-    acc = r.integers(-60000, 60000, size=200)
-    return [("luong_tu", "luong_tu", lambda: (X, 0.02)), ("tach_M (M nhỏ)", "tach_M", lambda: (0.008125,)),
-            ("tach_M (M lớn)", "tach_M", lambda: (70000.0,)), ("requant", "requant", lambda: (acc, 17039, 21)),
-            ("chuyen_nguyen", "chuyen_nguyen", lambda: (P, X)), ("xuoi_nguyen", "xuoi_nguyen", lambda: (Q, qx)),
+    qx = lg.dau_vao_nguyen(Q, X[:50])
+    acc = r.integers(-150000, 150000, size=200)
+    return [("luong_tu", "luong_tu", lambda: (X, 0.02)), ("tach_M (M nhỏ)", "tach_M", lambda: (0.003090,)),
+            ("tach_M (M lớn)", "tach_M", lambda: (70000.0,)), ("requant", "requant", lambda: (acc, 25919, 23)),
+            ("chuyen_nguyen", "chuyen_nguyen", lambda: (P, X)), ("dau_vao_nguyen", "dau_vao_nguyen", lambda: (Q, X)),
+            ("conv_nguyen", "conv_nguyen", lambda: (qx[:, :64].reshape(-1, 2, 32), Q["W1"], Q["b1"], 5)),
+            ("xuoi_nguyen", "xuoi_nguyen", lambda: (Q, qx)),
             ("ghi_hex 8 bit", "ghi_hex", lambda: ("thu", [5, -1, -91, 127], 8)),
-            ("ghi_hex 32 bit", "ghi_hex", lambda: ("thu", [5, -2535], 32))]
+            ("ghi_hex 12 bit", "ghi_hex", lambda: ("thu", [5, -23, 2047], 12)),
+            ("ghi_hex 32 bit", "ghi_hex", lambda: ("thu", [5, -1141], 32))]
 
 
 def so(cua_ban, dap_an, duong=""):

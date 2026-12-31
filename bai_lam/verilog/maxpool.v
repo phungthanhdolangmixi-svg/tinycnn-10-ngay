@@ -7,7 +7,5 @@ module maxpool (
   output reg                out_valid,
   output reg  signed [31:0] out_data
 );
-  reg               co_so_dau;        // 1: da giu so thu nhat cua cap
-  reg signed [31:0] giu;
-  // TODO: so le: giu lai; so chan: xuat max(giu, in_data)
+  // TODO: giu so thu nhat cua cap; den so thu hai thi xuat so lon hon va bat out_valid 1 chu ky
 endmodule

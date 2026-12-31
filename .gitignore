@@ -9,3 +9,6 @@ modelsim.ini
 *.wlf
 *.vcd
 *.vvp
+
+# Du lieu tho PhysioNet (tu tai)
+mitdb/

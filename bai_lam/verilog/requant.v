@@ -6,5 +6,5 @@ module requant #(
   input  wire signed [31:0] a,
   output wire signed [7:0]  q
 );
-  // TODO: tich 49 bit co dau; cong 2^(SH-1); dich phai so hoc >>>; kep ve [-127, 127]
+  // TODO: nhan voi {1'b0, M0} co dau (49 bit), cong 2^(SH-1), dich phai >>> SH, kep [-127, 127]
 endmodule
