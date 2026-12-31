@@ -1,6 +1,6 @@
 # TinyCNN trong 10 ngày: từ điện tim MIT-BIH đến mạch Verilog
 
-Giáo trình tự dựng một CNN 1D nhỏ (234 tham số, 2740 MAC) nhận ra **nhịp ngoại tâm thu thất** trong điện tim. Đi từ đầu đến cuối: đọc dữ liệu thật của PhysioNet, huấn luyện bằng NumPy, lượng tử hóa INT8, viết RTL Verilog và so khớp từng bit với Python.
+Mười bài ngắn, trình bày như paper, tự dựng một CNN 1D nhỏ (234 tham số, 2740 MAC) nhận ra **nhịp ngoại tâm thu thất** trong điện tim. Đi từ đầu đến cuối: đọc dữ liệu thật của PhysioNet, huấn luyện bằng NumPy, lượng tử hóa INT8, viết RTL Verilog và so khớp từng bit với Python. Mỗi bài đi từ ý tưởng, qua chứng minh toán học và phép tính bằng số thật, rồi mới đến code.
 
 **Dữ liệu:** [MIT-BIH Arrhythmia Database](https://physionet.org/content/mitdb/1.0.0/), 44 bản ghi, 99 875 nhịp do bác sĩ gán nhãn. Nguồn và giấy phép: [`DU_LIEU.md`](DU_LIEU.md).
 
@@ -17,7 +17,7 @@ Chia theo bản ghi (DS1/DS2 của de Chazal), không trộn nhịp. Ngoại l�
 
 ## Giáo án đủ 10 ngày
 
-Bấm vào tên bài để đọc PDF của riêng ngày đó. Đọc trước: [Cách dùng cuốn này](docs/tung-ngay/00-cach-dung.pdf). Đọc liền một mạch: [bản PDF gộp 44 trang](docs/TinyCNN_10_ngay_giao_trinh.pdf).
+Bấm vào tên bài để đọc PDF của riêng ngày đó. Đọc trước: [Mở đầu](docs/tung-ngay/00-cach-dung.pdf). Quên công cụ toán nào thì tra [Phụ lục A](docs/tung-ngay/phu-luc-cong-cu-toan.pdf). Đọc liền một mạch: [bản PDF gộp 56 trang](docs/TinyCNN_10_ngay_giao_trinh.pdf).
 
 | Ngày | Bài học (PDF) | Bài làm (có `TODO`) | Lời giải | Mốc để biết là xong |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ Bấm vào tên bài để đọc PDF của riêng ngày đó. Đọc trước: 
 | **9** | [Ghép thành chip](docs/tung-ngay/ngay-09.pdf) | [`gap.v`](bai_lam/verilog/gap.v)<br>[`argmax.v`](bai_lam/verilog/argmax.v)<br>[`tinycnn.v`](bai_lam/verilog/tinycnn.v)<br>[`tb_gap_argmax.v`](bai_lam/verilog/tb_gap_argmax.v)<br>[`tb_tinycnn.v`](bai_lam/verilog/tb_tinycnn.v) | [`gap.v`](loi_giai/verilog/gap.v)<br>[`argmax.v`](loi_giai/verilog/argmax.v)<br>[`tinycnn.v`](loi_giai/verilog/tinycnn.v)<br>[`tb_gap_argmax.v`](loi_giai/verilog/tb_gap_argmax.v)<br>[`tb_tinycnn.v`](loi_giai/verilog/tb_tinycnn.v) | 2748 chu kỳ mỗi nhịp |
 | **10** | [Chứng minh là đúng, viết lại từ trang trắng](docs/tung-ngay/ngay-10.pdf) | [`tb_tinycnn.v`](bai_lam/verilog/tb_tinycnn.v)<br>[`ngay10_bao_cao.py`](bai_lam/python/ngay10_bao_cao.py) | [`tb_tinycnn.v`](loi_giai/verilog/tb_tinycnn.v)<br>[`ngay10_bao_cao.py`](loi_giai/python/ngay10_bao_cao.py) | 0 lệch trên 49 296 nhịp |
 
-[Đáp án bài tập](docs/tung-ngay/dap-an-bai-tap.pdf)
+[Đáp án bài tập](docs/tung-ngay/dap-an-bai-tap.pdf) · [Tài liệu tham khảo](docs/tung-ngay/tai-lieu-tham-khao.pdf) (các số [n] trong bài trỏ tới đây)
 
 ## Cách học mỗi ngày
 
