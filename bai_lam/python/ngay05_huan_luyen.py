@@ -60,7 +60,7 @@ if __name__ == "__main__":
     huan_luyen(D, seed, nhat_ky=nk)
     for t, loss, tr, va in nk:
         print(f"bước {t:>4}: loss của lô {loss:.4f}   F1 train {tr:.2f}%   F1 val {va:.2f}%")
-    print("--- 3. Đo trên test: 22 bệnh nhân chưa từng gặp")
+    print("--- 3. Đo trên test: 22 bản ghi DS2")
     Xte, yte, bte = D["test"]
     W, b = hoc_tuyen_tinh(D, in_ra=False)
     for ten, du in (("đoán toàn 'không V'", np.zeros_like(yte)), ("FC 134 tham số", fc_xuoi(Xte, W, b).argmax(axis=1)),
@@ -69,6 +69,8 @@ if __name__ == "__main__":
         print(f"{ten:<20} đúng {100 * np.trace(cm) / cm.sum():.2f}%   Se {se:.2f}%   +P {pp:.2f}%   F1 {f:.2f}%")
     lo, hi = khoang_tin_cay(yte, du, bte)
     print(f"khoảng 95% của CNN   Se {lo[0]:.1f}-{hi[0]:.1f}%   +P {lo[1]:.1f}-{hi[1]:.1f}%   F1 {lo[2]:.1f}-{hi[2]:.1f}%")
+    k = bte != 202                                     # 202 là cùng người với 201 ở train
+    print(f"CNN, bỏ bản ghi 202  F1 {bang_diem(yte[k], du[k])[3]:.2f}%")
     print("ma trận nhầm lẫn của CNN (hàng = thật, cột = đoán):")
     for k in range(2):
         print(f"  {LOP[k]:<8}", " ".join(f"{c:6d}" for c in cm[k]))

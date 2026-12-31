@@ -17,7 +17,7 @@ Thay cho bản 23/12/2026 dùng dữ liệu tổng hợp. Bài toán: nhận ra 
 ## Thiết kế
 - Đầu vào 66 số: nhịp 32 điểm (45 Hz) đã chuẩn hóa | nhịp đó trừ nhịp nền của bệnh nhân (trung bình trượt 1/32, không cần nhãn) | RR trước, RR sau.
 - Conv1 (2→4 kênh, K=5) → ReLU → MaxPool 2 → Conv2 (4→8, K=5) → ReLU → GAP → ghép 2 RR → FC 10→2. 234 tham số, 2740 MAC.
-- Chia tập: test = DS2 của de Chazal (22 bản ghi); DS1 tách 17 train, 5 val (109, 114, 203, 215, 230).
+- Chia tập: test = DS2 của de Chazal (22 bản ghi); DS1 tách 17 train, 5 val (109, 114, 203, 215, 230). Bản ghi 201 (train) và 202 (test) là cùng một người; bỏ 202 thì F1 test 84,76%.
 
 ## Kết quả đã chạy (Python 3.13, NumPy 2.5.3, Icarus 12.0)
 - 99 875 nhịp: train 37 584, val 12 995, test 49 296 (3220 nhịp V).

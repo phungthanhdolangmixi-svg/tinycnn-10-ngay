@@ -7,7 +7,7 @@ if __name__ == "__main__":
     D = nap()
     X, y, bn = (np.concatenate([D[t][i] for t in ("train", "val", "test")]) for i in range(3))
     n = [len(D[t][1]) for t in ("train", "val")]
-    tt = np.random.default_rng(0).permutation(len(y))              # trộn mọi nhịp của 44 người rồi mới chia
+    tt = np.random.default_rng(0).permutation(len(y))              # trộn mọi nhịp của 44 bản ghi rồi mới chia
     a, c = tt[:n[0]], tt[n[0] + n[1]:]
     T = {"train": (X[a], y[a], bn[a]), "test": (X[c], y[c], bn[c])}
     for che_do, cot in (("đủ 2 kênh + RR", slice(None)), ("chỉ hình nhịp (kênh 0)", slice(0, 32))):

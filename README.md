@@ -4,7 +4,7 @@ Giáo trình tự dựng một CNN 1D nhỏ (234 tham số, 2740 MAC) nhận ra 
 
 **Dữ liệu:** [MIT-BIH Arrhythmia Database](https://physionet.org/content/mitdb/1.0.0/), 44 bản ghi, 99 875 nhịp do bác sĩ gán nhãn. Nguồn và giấy phép: [`DU_LIEU.md`](DU_LIEU.md).
 
-## Kết quả trên 22 bệnh nhân mạng chưa từng gặp
+## Kết quả trên 22 bản ghi test (DS2)
 
 | | Đúng | Độ nhạy (Se) | +P | F1 |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Giáo trình tự dựng một CNN 1D nhỏ (234 tham số, 2740 MAC) nhận ra 
 | **CNN, số thực** | **98,05%** | **83,07%** | **86,49%** | **84,75%** |
 | **CNN INT8 = mạch Verilog** | **98,02%** | **82,95%** | **86,22%** | **84,55%** |
 
-Train, val và test không có bệnh nhân chung. Khoảng 95% của F1 (bốc lại theo bệnh nhân) là 73,1–92,7%, vì test chỉ có 22 người. Khi soạn, tập test đã được đo 3 lần; chi tiết ở Ngày 5.
+Chia theo bản ghi (DS1/DS2 của de Chazal), không trộn nhịp. Ngoại lệ có sẵn của cách chia này: 201 (train) và 202 (test) là cùng một người; bỏ 202 thì F1 vẫn là 84,76%. Khoảng 95% của F1 (bốc lại theo bệnh nhân) là 73,1–92,7%, vì test chỉ có 22 người. Khi soạn, tập test đã được đo 3 lần; chi tiết ở Ngày 5.
 
 ## Giáo án đủ 10 ngày
 
@@ -21,7 +21,7 @@ Bấm vào tên bài để đọc PDF của riêng ngày đó. Đọc trước: 
 
 | Ngày | Bài học (PDF) | Bài làm (có `TODO`) | Lời giải | Mốc để biết là xong |
 |---|---|---|---|---|
-| **1** | [Dữ liệu: mạng học từ cái gì?](docs/tung-ngay/ngay-01.pdf) | [`ngay01_du_lieu.py`](bai_lam/python/ngay01_du_lieu.py) | [`ngay01_du_lieu.py`](loi_giai/python/ngay01_du_lieu.py) | 99 875 nhịp, 44 bệnh nhân |
+| **1** | [Dữ liệu: mạng học từ cái gì?](docs/tung-ngay/ngay-01.pdf) | [`ngay01_du_lieu.py`](bai_lam/python/ngay01_du_lieu.py) | [`ngay01_du_lieu.py`](loi_giai/python/ngay01_du_lieu.py) | 99 875 nhịp, 44 bản ghi |
 | **2** | [Máy "học" nghĩa là gì?](docs/tung-ngay/ngay-02.pdf) | [`ngay02_hoc.py`](bai_lam/python/ngay02_hoc.py) | [`ngay02_hoc.py`](loi_giai/python/ngay02_hoc.py) | gradient lệch cỡ 1e-10 |
 | **3** | [Lượt xuôi của CNN: conv khác FC ở đâu?](docs/tung-ngay/ngay-03.pdf) | [`ngay03_xuoi.py`](bai_lam/python/ngay03_xuoi.py) | [`ngay03_xuoi.py`](loi_giai/python/ngay03_xuoi.py) | 234 tham số, 2740 MAC |
 | **4** | [Lượt ngược: gradient đi về từng trọng số](docs/tung-ngay/ngay-04.pdf) | [`ngay04_nguoc.py`](bai_lam/python/ngay04_nguoc.py) | [`ngay04_nguoc.py`](loi_giai/python/ngay04_nguoc.py) | 234 gradient đều đúng |

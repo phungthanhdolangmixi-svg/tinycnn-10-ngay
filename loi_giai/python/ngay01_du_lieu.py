@@ -139,7 +139,7 @@ def nap():
     d = np.load(os.path.join(DATA, "nhip.npz"))
     Z = chuan_hoa(d["x"] / GOP)
     H = np.zeros_like(Z)
-    for r in np.unique(d["bn"]):                       # làm riêng từng bệnh nhân, theo đúng thứ tự thời gian
+    for r in np.unique(d["bn"]):                       # làm riêng từng bản ghi, theo đúng thứ tự thời gian
         j = d["bn"] == r
         H[j] = Z[j] - nhip_nen(Z[j])
     X = np.concatenate([Z, H, d["rr"]], axis=1).astype(np.float32)
@@ -164,9 +164,10 @@ if __name__ == "__main__":
         print("Không thấy thư mục mitdb/, dùng data/nhip.npz có sẵn.")
     D = nap()
     for ten, (X, y, bn) in D.items():
-        print(f"{ten:<6}{len(np.unique(bn)):>3} bệnh nhân {len(y):>6} nhịp   không V {(y == 0).sum():>6}   V {(y == 1).sum():>5}"
+        print(f"{ten:<6}{len(np.unique(bn)):>3} bản ghi {len(y):>6} nhịp   không V {(y == 0).sum():>6}   V {(y == 1).sum():>5}"
               f"  ({100 * (y == 1).mean():.1f}%)")
-    print("bệnh nhân nằm ở hai tập:", len(set(BENH_NHAN["train"] + BENH_NHAN["val"]) & set(BENH_NHAN["test"])))
+    print("bản ghi nằm ở hai tập:", len(set(BENH_NHAN["train"] + BENH_NHAN["val"]) & set(BENH_NHAN["test"])),
+          "  (lưu ý: 201 ở train và 202 ở test là cùng một người)")
     print("--- 3. Một nhịp bình thường và một nhịp V của bản ghi 208 (32 điểm sau chuẩn hóa)")
     X, y, bn = D["train"]
     for k in (0, 1):
