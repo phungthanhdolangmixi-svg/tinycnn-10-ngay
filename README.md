@@ -17,7 +17,7 @@ Chia theo bản ghi (DS1/DS2 của de Chazal), không trộn nhịp. Ngoại l�
 
 ## Giáo án đủ 10 ngày
 
-Bấm vào tên bài để đọc PDF của riêng ngày đó. Đọc trước: [Mở đầu](docs/tung-ngay/00-cach-dung.pdf). Quên công cụ toán nào thì tra [Phụ lục A](docs/tung-ngay/phu-luc-cong-cu-toan.pdf). Đọc liền một mạch: [bản PDF gộp 56 trang](docs/TinyCNN_10_ngay_giao_trinh.pdf).
+Bấm vào tên bài để đọc PDF của riêng ngày đó. Đọc trước: [Mở đầu](docs/tung-ngay/00-cach-dung.pdf). Quên công cụ toán nào thì tra [Phụ lục A](docs/tung-ngay/phu-luc-cong-cu-toan.pdf). Đọc liền một mạch: [bản PDF gộp 72 trang](docs/TinyCNN_10_ngay_giao_trinh.pdf).
 
 | Ngày | Bài học (PDF) | Bài làm (có `TODO`) | Lời giải | Mốc để biết là xong |
 |---|---|---|---|---|
